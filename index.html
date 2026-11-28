@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CBSE Study Buddy</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--pr:#4f46e5;--prt:#fff;--bd:#e3e6ee;--ok:#16a34a;--no:#dc2626;--okb:#dcfce7;--nob:#fee2e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12141b;--card:#1c1f2a;--tx:#eceef5;--mu:#98a0b3;--pr:#818cf8;--prt:#12141b;--bd:#2c3040;--okb:#10361f;--nob:#3b1717}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12141b;--card:#1c1f2a;--tx:#eceef5;--mu:#98a0b3;--pr:#818cf8;--prt:#12141b;--bd:#2c3040;--okb:#10361f;--nob:#3b1717}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:820px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:1.35rem;margin:0}
+.sub{color:var(--mu);font-size:.9rem;margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select,input,textarea,button{font:inherit;color:var(--tx)}
+select,input,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;min-width:0}
+select,.grow{flex:1 1 140px}
+textarea{width:100%;resize:vertical}
+button{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.p{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;font-weight:600}.tabs button.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.out{white-space:pre-wrap;word-wrap:break-word}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:92%}
+.u{background:var(--pr);color:var(--prt);margin-left:auto}.a{background:var(--bg);border:1px solid var(--bd)}
+.chat{max-height:55vh;overflow-y:auto}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}
+.ex{color:var(--mu);font-size:.92rem;margin-top:6px}
+.hint{color:var(--mu);font-size:.85rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{font-size:.85rem;padding:5px 10px;border-radius:99px}
+.err{color:var(--no)}
+.hide{display:none}
+html{-webkit-text-size-adjust:100%}button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin-top:-6px}
+@media (max-width:600px){
+.w{padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.15rem}
+select,input,textarea,button{min-height:44px;font-size:16px}
+#cls,#sub{flex:1 1 45%}#top{flex:1 1 100%}
+#lvl,#qn,#qd{flex:1 1 100%!important}
+#askb,#quizb{flex:1 1 100%}
+.tabs button{padding:8px 4px;font-size:.88rem}
+.chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.chips button{flex:0 0 auto;min-height:36px;white-space:nowrap}
+.msg{max-width:96%}
+.chat{max-height:48vh}
+#dsend{flex:1}#dclr{flex:0 0 auto}
+.opt{padding:12px 14px}
+dialog{padding:14px}
+}</style></head><body><div class="w">
+<header><h1>📚 CBSE Study Buddy</h1><div class="row"><button id="thm" title="Theme">🌓</button><button id="setb">⚙️ Proxy</button></div></header>
+<p class="sub">AI help for every CBSE class, subject and topic.</p>
+
+<div class="card"><div class="row">
+<select id="cls"></select><select id="sub"></select>
+<input id="top" class="grow" placeholder="Enter a topic, e.g. Photosynthesis" maxlength="120"></div>
+<div class="chips" id="chips"></div></div>
+
+<div class="tabs"><button data-m="ask" class="on">🤖 Ask AI</button><button data-m="quiz">📝 Quiz</button><button data-m="doubt">❓ Doubt</button></div>
+
+<section id="ask" class="card"><div class="row"><select id="lvl" style="flex:0 1 190px"><option>Simple explanation</option><option>Detailed explanation</option><option>Quick revision notes</option><option>Exam-focused (key points &amp; formulas)</option></select><button class="p" id="askb">Explain topic</button></div><div id="askout" class="out" style="margin-top:12px"></div></section>
+
+<section id="quiz" class="card hide"><div class="row"><select id="qn" style="flex:0 1 130px"><option>5</option><option>10</option></select><select id="qd" style="flex:0 1 150px"><option>Easy</option><option selected>Medium</option><option>Hard</option></select><button class="p" id="quizb">Make quiz</button></div><div id="quizout" style="margin-top:12px"></div></section>
+
+<section id="doubt" class="card hide"><div id="chat" class="chat"><div class="msg a">Hi! Tell me your doubt about the topic above and I’ll solve it step by step.</div></div>
+<textarea id="dq" rows="2" placeholder="Type your doubt…"></textarea><div class="row" style="margin-top:8px"><button class="p" id="dsend">Send</button><button id="dclr">Clear chat</button></div></section>
+
+<div id="status" class="hint"></div>
+
+<dialog id="dlg" style="border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);max-width:460px;width:92%"><h3 style="margin-top:0">Proxy URL</h3>
+<p class="hint">Optional. Leave empty to use the built-in Claude assistant. If set, requests are sent as a POST with JSON <code>{system, messages, max_tokens}</code> and the reply is read from <code>content[0].text</code>, <code>choices[0].message.content</code> or <code>text</code>.</p>
+<input id="px" style="width:100%" placeholder="https://your-proxy.example.com/chat">
+<div class="row" style="margin-top:12px;justify-content:flex-end"><button id="pxc">Cancel</button><button class="p" id="pxs">Save</button></div></dialog>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SUB={"1–5":["English","Hindi","Mathematics","EVS"],"6–8":["English","Hindi","Mathematics","Science","Social Science","Sanskrit"],"9–10":["English","Hindi","Mathematics","Science","Social Science","Information Technology"],"11–12":["Physics","Chemistry","Mathematics","Biology","English","Accountancy","Business Studies","Economics","History","Geography","Political Science","Computer Science","Psychology","Sociology"]};
+const band=c=>c<=5?"1–5":c<=8?"6–8":c<=10?"9–10":"11–12";
+const store={get(k){try{return localStorage.getItem(k)||""}catch(e){return""}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let sampleFn=null,sampleTried=false;
+$("cls").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">Class ${i+1}</option>`).join("");
+$("cls").value=store.get("cls")||"10";
+function fillSub(){const s=SUB[band(+$("cls").value)];$("sub").innerHTML=s.map(x=>`<option>${x}</option>`).join("");store.set("cls",$("cls").value);chips()}
+function chips(){const t={Science:["Light","Acids, Bases and Salts","Life Processes"],Mathematics:["Quadratic Equations","Triangles","Fractions"],Physics:["Electrostatics","Laws of Motion"],Chemistry:["Mole Concept","Organic Chemistry"],"Social Science":["Nationalism in India","Resources"],History:["The Mughal Empire"],Economics:["Money and Credit"],English:["Tenses","Letter Writing"]}[$("sub").value]||["Any chapter name"];
+$("chips").innerHTML=t.map(x=>`<button>${x}</button>`).join("");[...$("chips").children].forEach(b=>b.onclick=()=>{$("top").value=b.textContent})}
+$("cls").onchange=fillSub;$("sub").onchange=chips;fillSub();
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ask","quiz","doubt"].forEach(m=>$(m).classList.toggle("hide",m!==b.dataset.m))});
+$("thm").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+$("setb").onclick=()=>{$("px").value=store.get("proxy");$("dlg").showModal()};
+$("pxc").onclick=()=>$("dlg").close();
+$("pxs").onclick=()=>{store.set("proxy",$("px").value.trim());$("dlg").close();setStatus($("px").value.trim()?"Using your proxy URL.":"Using built-in assistant.")};
+function setStatus(t,e){$("status").textContent=t||"";$("status").className="hint"+(e?" err":"")}
+const ctx=()=>`Class ${$("cls").value} CBSE (NCERT syllabus), subject: ${$("sub").value}, topic: ${$("top").value.trim()}`;
+const SYS="You are a friendly, accurate CBSE/NCERT tutor. Match the depth to the student's class. Use plain text with short paragraphs, '-' bullets and **bold** key terms. Never invent facts; if unsure, say so.";
+async function getSample(){if(!sampleTried){sampleTried=true;try{sampleFn=await claude.use("sample")}catch(e){sampleFn=null}}return sampleFn}
+async function ai(messages,onText){
+  const px=store.get("proxy");
+  if(px){
+    const r=await fetch(px,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:SYS,messages,max_tokens:1500})});
+    if(!r.ok)throw new Error("Proxy returned "+r.status);
+    const d=await r.json();const t=d?.content?.[0]?.text??d?.choices?.[0]?.message?.content??d.text??d.reply??d.answer??d.response;
+    if(!t)throw new Error("Unrecognised proxy response format");onText&&onText(t);return t}
+  const s=await getSample();if(!s)throw new Error("AI is unavailable here. Open this page while signed in to Claude, or set a proxy URL (⚙️).");
+  const m=messages.map((x,i)=>i===0?{...x,content:SYS+"\n\n"+x.content}:x);
+  const res=await s(m,{cache:false,onText:o=>onText&&onText(o.text)});return res.text}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[-*] /gm,"• ")}
+function need(){if(!$("top").value.trim()){setStatus("Please enter a topic first.",1);$("top").focus();return false}setStatus("");return true}
+async function run(btn,fn){btn.disabled=true;try{await fn()}catch(e){setStatus(e.message||"Something went wrong. Please try again.",1)}btn.disabled=false}
+
+$("askb").onclick=()=>need()&&run($("askb"),async()=>{
+  $("askout").textContent="Thinking…";
+  await ai([{role:"user",content:`${ctx()}\nGive a ${$("lvl").value.toLowerCase()}. Include a short example and 3 likely exam questions at the end.`}],t=>{$("askout").innerHTML=md(t)})});
+
+$("quizb").onclick=()=>need()&&run($("quizb"),async()=>{
+  const n=+$("qn").value;$("quizout").textContent="Creating your quiz…";
+  const raw=await ai([{role:"user",content:`${ctx()}\nCreate ${n} ${$("qd").value.toLowerCase()} multiple-choice questions. Respond with ONLY a JSON array, no markdown. Each item: {"q":"question","o":["A","B","C","D"],"a":0,"e":"short explanation"} where a is the index of the correct option.`}]);
+  let qs;try{qs=JSON.parse(raw.replace(/```json|```/g,"").trim().match(/\[[\s\S]*\]/)[0])}catch(e){throw new Error("Could not read the quiz. Please try again.")}
+  renderQuiz(qs)});
+function renderQuiz(qs){let sc=0,done=0;const box=$("quizout");box.innerHTML="";
+  qs.forEach((x,i)=>{const d=document.createElement("div");d.style.marginBottom="16px";
+    const h=document.createElement("b");h.textContent=`Q${i+1}. ${x.q}`;d.appendChild(h);
+    const ex=document.createElement("div");ex.className="ex hide";ex.textContent="💡 "+(x.e||"");
+    const bs=x.o.map((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent=String.fromCharCode(65+j)+". "+o;
+      b.onclick=()=>{bs.forEach((y,k)=>{y.disabled=true;if(k===x.a)y.classList.add("ok")});if(j!==x.a)b.classList.add("no");else sc++;ex.classList.remove("hide");done++;
+        if(done===qs.length){sum.textContent=`🎉 Score: ${sc}/${qs.length}`;sum.classList.remove("hide")}};d.appendChild(b);return b});
+    d.appendChild(ex);box.appendChild(d)});
+  const sum=document.createElement("div");sum.className="card hide";sum.style.fontWeight="700";box.appendChild(sum)}
+
+const hist=[];
+function bubble(c,t){const d=document.createElement("div");d.className="msg "+c;if(c==="u")d.textContent=t;else d.innerHTML=md(t);$("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
+$("dsend").onclick=()=>{const q=$("dq").value.trim();if(!q)return;if(!need())return;
+  $("dq").value="";bubble("u",q);const first=hist.length===0;
+  hist.push({role:"user",content:(first?`Context: ${ctx()}.\nStudent's doubt: `:"")+q});
+  const b=bubble("a","…");
+  run($("dsend"),async()=>{const t=await ai(hist.slice(-10),t=>{b.innerHTML=md(t);$("chat").scrollTop=1e9});hist.push({role:"assistant",content:t})}).then(()=>{if(hist[hist.length-1].role==="user"){hist.pop();b.textContent="Sorry, I couldn’t answer that. Please try again."}})};
+$("dq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("dsend").click()}});
+$("dclr").onclick=()=>{hist.length=0;$("chat").innerHTML='<div class="msg a">Chat cleared. Ask a new doubt!</div>'};
+</script></body></html>
